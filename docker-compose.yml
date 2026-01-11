@@ -1,0 +1,33 @@
+version: "3"
+services:
+  # 1. The VPN Container (Gateway)
+  gluetun:
+    image: qmcgaw/gluetun
+    container_name: vpn_gateway
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - 8080:8080 # Map your agent's ports HERE, not on the agent container
+    environment:
+      - VPN_SERVICE_PROVIDER=nordvpn # Change to your provider (e.g., surfshark, pia, custom)
+      - VPN_TYPE=wireguard # or openvpn
+      - WIREGUARD_PRIVATE_KEY=wI... # Your credentials
+      - WIREGUARD_ADDRESSES=10.5.0.2/32
+      - SERVER_COUNTRIES=Singapore # Force a non-Indonesia location (e.g., Singapore, USA)
+    restart: always
+
+  # 2. Your Crypto Trading Agent
+  trading-agent:
+    build: .
+    container_name: crypto_agent
+    # CRITICAL: This line routes all traffic through the gluetun container
+    network_mode: service:gluetun
+    depends_on:
+      - gluetun
+    env_file:
+      - .env
+    volumes:
+      - ./app/memory/checkpoint.json:/app/app/memory/checkpoint.json
+    # Do NOT map ports here. Map them on the 'gluetun' service above.
