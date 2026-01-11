@@ -11,6 +11,9 @@ from app.tools.market import get_sniper_signals, get_gainers
 from app.tools.account import check_positions
 from app.tools.utils import checkpoint, sleep
 from app.tools.trade import *
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 @dataclass
 class AgentState:
@@ -103,3 +106,5 @@ root_agent = create_agent(
     state_schema=AgentState,
     system_prompt=ROOT_AGENT_PROMPT,
 )
+
+logger.info("Root agent initialized")

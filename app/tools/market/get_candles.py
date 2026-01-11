@@ -3,6 +3,9 @@ from typing import Dict, Any, List
 from langchain.tools import tool
 
 from app.utils import session
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 def _process_candles(raw_list: List[Any]) -> List[Dict[str, Any]]:
     """
@@ -52,7 +55,7 @@ def get_candles(symbol: str, interval: str = "60", limit: int = 100) -> Dict[str
               Returns {'error': ...} if the API fails.
     """
     try:
-        print(f"Getting candles for {symbol}...")
+        logger.info(f"Fetching candles for {symbol} (interval={interval}, limit={limit})")
         # 1. API Call
         response = session.get_kline(symbol=symbol, interval=interval, limit=limit)
 
@@ -79,4 +82,5 @@ def get_candles(symbol: str, interval: str = "60", limit: int = 100) -> Dict[str
         }
 
     except Exception as e:
+        logger.error(f"Error fetching candles for {symbol}: {e}")
         return {"error": str(e)}

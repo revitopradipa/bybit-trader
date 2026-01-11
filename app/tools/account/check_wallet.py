@@ -1,7 +1,10 @@
 from langchain.tools import tool
 
 from app.utils import session
+from app.logging_config import get_logger
 from typing import Dict, Any, Optional
+
+logger = get_logger(__name__)
 
 def _safe_float(value: Any) -> float:
     """
@@ -25,7 +28,7 @@ def check_wallet() -> Optional[Dict[str, Any]]:
         dict: USDT-specific trading metrics (PnL, Balance, Equity).
     """
     try:
-        print(f"Checking wallet...")
+        logger.info("Checking wallet balance")
         # 1. Fetch Wallet Balance (Filter specifically for USDT)
         response = session.get_wallet_balance(accountType="UNIFIED", coin="USDT")
 
@@ -60,4 +63,5 @@ def check_wallet() -> Optional[Dict[str, Any]]:
         return trading_stats
 
     except Exception as e:
+        logger.error(f"Error checking wallet: {e}")
         return {"error": str(e)}

@@ -6,6 +6,9 @@ from langgraph.types import Command
 from langchain_core.messages import ToolMessage
 
 from app.utils import save_checkpoint
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 @tool
 def checkpoint(
@@ -14,6 +17,7 @@ def checkpoint(
     tool_call_id: Annotated[str, InjectedToolCallId]
 ) -> Command:
     """Insert checkpoint."""
+    logger.info(f"Saving checkpoint: action={action}, reason={reason}")
     # State update for LangGraph (needs ToolMessage)
     state_update = {
         "messages": [ToolMessage(content="Checkpoint", tool_call_id=tool_call_id)],
@@ -37,6 +41,7 @@ def sleep(
     tool_call_id: Annotated[str, InjectedToolCallId]
 ) -> Command:
     """Insert sleep duration."""
+    logger.info(f"Sleep requested: {duration} minutes")
     return Command(update={
         "messages": [ToolMessage(content="Sleep", tool_call_id=tool_call_id)], 
         "next_check_in_minutes": duration

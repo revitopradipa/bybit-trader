@@ -2,6 +2,9 @@ from typing import Optional, Dict, Any
 from langchain.tools import tool
 
 from app.utils import session
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 @tool
 def close_position(
@@ -51,7 +54,7 @@ def close_position(
             return {"status": "FAILED", "error": "Limit Order requires a 'price' argument."}
 
         # Send to Bybit
-        print("Closing position...")
+        logger.info(f"Closing position: {symbol} {side} qty={qty}")
         response = session.place_order(**order_args)
 
         # Handle API Errors
@@ -68,6 +71,7 @@ def close_position(
         }
 
     except Exception as e:
+        logger.error(f"Error closing position for {symbol}: {e}")
         return {"status": "FAILED", "error": str(e)}
 
 
@@ -84,6 +88,7 @@ def close_all_positions(symbol: str) -> Dict[str, Any]:
         Dict[str, Any]: Result of the closure.
     """
     try:
+        logger.info(f"Emergency close all positions for {symbol}")
         # 1. Fetch current position info to get exact size
         pos_res = session.get_positions(category="linear", symbol=symbol)
         
@@ -133,4 +138,5 @@ def close_all_positions(symbol: str) -> Dict[str, Any]:
         }
 
     except Exception as e:
+        logger.error(f"Error in emergency close for {symbol}: {e}")
         return {"status": "FAILED", "error": str(e)}

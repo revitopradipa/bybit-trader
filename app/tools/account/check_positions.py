@@ -2,6 +2,9 @@ from typing import Optional, Dict, Any
 from langchain.tools import tool
 
 from app.utils import session
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 @tool
 def check_positions(
@@ -16,7 +19,7 @@ def check_positions(
         Optional[Dict[str, Any]]: A dictionary containing the count of active positions and the list of active positions.
     """
     try:
-        print(f"Checking active positions...")
+        logger.info("Checking active positions")
         kwargs = {
             "category": category,
             "settleCoin": settleCoin
@@ -52,4 +55,5 @@ def check_positions(
         }
 
     except Exception as e:
+        logger.error(f"Error checking positions: {e}")
         return {"error": str(e)}

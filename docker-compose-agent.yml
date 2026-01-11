@@ -1,0 +1,9 @@
+services:
+  trading-agent:
+    build: .
+    container_name: crypto_agent
+    network_mode: "container:vpn_gateway"
+    env_file:
+      - .env
+    volumes:
+      - ./app/memory/checkpoint.json:/app/app/memory/checkpoint.json

@@ -1,4 +1,7 @@
 from app.tools.market.get_sniper_signals import get_layer_one_signals
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 def alert():
     # 1. Run the Layer 1 Scanner
@@ -6,7 +9,7 @@ def alert():
 
     # 2. Process and Format for Telegram
     if targets:
-        print(f"🚀 Layer 1 Scan Complete: {len(targets)} Opportunities Found\n")
+        logger.info(f"🚀 Layer 1 Scan Complete: {len(targets)} Opportunities Found")
 
         for t in targets:
             sig = t['signal']
@@ -44,12 +47,12 @@ def alert():
                 f"{sig['reason']}\n\n"
             )
 
-            # Print to console (simulating the bot message)
-            print(telegram_msg)
-            print("\n")
+            # Log telegram message (simulating the bot message)
+            logger.debug(f"Telegram message:\n{telegram_msg}")
 
     else:
-        print("Layer 1: Market is quiet. No high-probability setups found.")
+        logger.info("Layer 1: Market is quiet. No high-probability setups found.")
 
 if __name__ == "__main__":
     alert()
+

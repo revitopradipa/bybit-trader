@@ -1,0 +1,18 @@
+services:
+  gluetun:
+    image: qmcgaw/gluetun
+    container_name: vpn_gateway
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - 8080:8080 # Map agent ports here
+    environment:
+      - VPN_SERVICE_PROVIDER=protonvpn
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY=kM1Gwx+AGstCa2TUUT+LpMop+iovLIoS+X1/hahgo08=
+      - WIREGUARD_ADDRESSES=10.2.0.2/32
+      - SERVER_COUNTRIES=Netherlands
+      - VPN_PORT_FORWARDING=on
+    restart: always

@@ -3,6 +3,9 @@ from langchain.tools import tool
 
 from .analyze import _calculate_sniper_score
 from app.utils import session
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 @tool
 def get_sniper_signals(min_score: int = 70) -> List[Dict[str, Any]]:
@@ -16,7 +19,7 @@ def get_sniper_signals(min_score: int = 70) -> List[Dict[str, Any]]:
         List[Dict[str, Any]]: A list of dictionaries containing the signals.
     """
     try:
-        print(f"Getting sniper signals...")
+        logger.info(f"Scanning for sniper signals (min_score={min_score})")
         response = session.get_tickers(category="linear")
         if response['retCode'] != 0: return []
             
@@ -59,5 +62,5 @@ def get_sniper_signals(min_score: int = 70) -> List[Dict[str, Any]]:
         return {"sniper_signals": signals}
 
     except Exception as e:
-        print(e)
+        logger.error(f"Error getting sniper signals: {e}")
         return []

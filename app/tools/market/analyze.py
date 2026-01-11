@@ -1,4 +1,7 @@
 from typing import Dict, Any
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 def _calculate_sniper_score(change_pct: float, funding_rate: float, volume: float) -> Dict[str, Any]:
     """
@@ -70,6 +73,7 @@ def _calculate_sniper_score(change_pct: float, funding_rate: float, volume: floa
     if score == 0:
         return None
 
+    logger.debug(f"Sniper score calculated: action={action}, score={score}, setup={setup_type}")
     return {
         "action": action,
         "score": score,

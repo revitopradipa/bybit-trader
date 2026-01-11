@@ -4,6 +4,9 @@ from typing import List, Dict
 from langchain.tools import tool
 
 from app.utils import session
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 @tool
 def get_gainers(top_n: int = 10) -> List[Dict[str, str]]:
@@ -18,7 +21,7 @@ def get_gainers(top_n: int = 10) -> List[Dict[str, str]]:
         List[Dict[str, str]]: A list of dictionaries containing the top gainers.
     """
     try:
-        print(f"Getting gainers for top {top_n}...")
+        logger.info(f"Fetching top {top_n} gainers")
         # 1. Fetch tickers
         response = session.get_tickers(category="linear")
         
@@ -91,4 +94,5 @@ def get_gainers(top_n: int = 10) -> List[Dict[str, str]]:
         return formatted_list
 
     except Exception as e:
+        logger.error(f"Error fetching gainers: {e}")
         return [{"error": str(e)}]

@@ -1,6 +1,9 @@
 from langchain.tools import tool
 import math
 from typing import Dict, Any, Union
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 def _smart_round_qty(raw_qty: float, price: float) -> str:
     """
@@ -42,6 +45,7 @@ def calculate_trade_size(
         dict: precise parameters for open_position tool (side, qty, tp, sl).
     """
     try:
+        logger.debug(f"Calculating trade size: {symbol} {signal_type}, entry={entry_price}, sl={stop_loss_price}, equity={total_equity}")
         # 1. Calculate Risk Amount ($)
         risk_amount_usd = total_equity * risk_percentage
 

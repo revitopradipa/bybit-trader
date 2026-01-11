@@ -5,6 +5,9 @@ from langchain.tools import tool
 from app.tools.account import check_wallet
 from app.tools.utils import calculate_trade_size
 from app.config import model
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 RISK_AGENT_PROMPT = """
 You are a **Strict Risk Manager & Portfolio Guardian**.
@@ -68,8 +71,8 @@ risk_manager_agent = create_agent(
 
 @tool("Risk_Manager", description="Call risk manager")
 def call_risk_manager_agent(query: str, support_level: str, resistance_level: str, entry_price: str, signal_type: str):
-   print("Calling risk manager...")
-   query = f"""
+    logger.info(f"Calling risk manager agent for {signal_type} trade")
+    query = f"""
    {query}
    Support Level: {support_level}
    Resistance Level: {resistance_level}
@@ -77,5 +80,6 @@ def call_risk_manager_agent(query: str, support_level: str, resistance_level: st
    Signal Type: {signal_type}
    """
 
-   result = risk_manager_agent.invoke({"messages": [{"role": "user", "content": query}]})
-   return result["messages"][-1].content
+    result = risk_manager_agent.invoke({"messages": [{"role": "user", "content": query}]})
+    return result["messages"][-1].content
+

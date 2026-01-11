@@ -4,6 +4,9 @@ from langchain.tools import tool
 
 from app.config import model
 from app.tools.market import get_candles, get_funding_dict
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 ANALYST_AGENT_PROMPT = """
 You are a **Senior Technical Analyst**.
@@ -56,6 +59,8 @@ Your goal is to validate high-probability trading signals provided by the Root A
 }
 """
 
+from typing import Optional
+
 class TechnicalLevels(BaseModel):
     current_price: float
     support_level: float
@@ -64,7 +69,7 @@ class TechnicalLevels(BaseModel):
 class Signal(BaseModel):
     verdict: str
     reason: str
-    technical_levels: TechnicalLevels
+    technical_levels: Optional[TechnicalLevels] = None
 
 analyst_agent = create_agent(
     model=model,
@@ -78,7 +83,7 @@ analyst_agent = create_agent(
 
 @tool("Analyst", description="Call analyst")
 def call_analyst_agent(query: str, symbol: str, signal_type: str):
-    print("Calling analyst...")
+    logger.info(f"Calling analyst agent for {symbol} ({signal_type})")
     query = f"""
     {query}
     Symbol: {symbol}
@@ -87,3 +92,4 @@ def call_analyst_agent(query: str, symbol: str, signal_type: str):
 
     result = analyst_agent.invoke({"messages": [{"role": "user", "content": query}]})
     return result["messages"][-1].content
+

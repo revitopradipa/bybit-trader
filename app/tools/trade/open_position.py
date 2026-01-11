@@ -2,6 +2,9 @@ from typing import Optional, Dict, Any
 from langchain.tools import tool
 
 from app.utils import session
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 @tool
 def open_position(
@@ -55,7 +58,7 @@ def open_position(
 
 
         # Send to Bybit
-        print("Sending order to Bybit...")
+        logger.info(f"Opening position: {symbol} {side} qty={qty}")
         response = session.place_order(**order_args)
 
         # Handle API Errors
@@ -73,4 +76,5 @@ def open_position(
         }
 
     except Exception as e:
+        logger.error(f"Error opening position for {symbol}: {e}")
         return {"status": "FAILED", "error": str(e)}

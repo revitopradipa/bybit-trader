@@ -2,6 +2,9 @@ import time
 from typing import Dict, Any, List
 from langchain.tools import tool
 from app.utils import session
+from app.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 @tool
 def get_funding_dict(symbol: str, limit: int = 3) -> Dict[str, Any]:
@@ -19,7 +22,7 @@ def get_funding_dict(symbol: str, limit: int = 3) -> Dict[str, Any]:
         Dict[str, Any]: A dictionary containing the 'upcoming' predicted rate and a 'history' list.
     """
     try:
-        print(f"Getting funding rate for {symbol}...")
+        logger.info(f"Fetching funding rate for {symbol}")
         # 1. Fetch Ticker (Upcoming) & History (Past)
         ticker_response = session.get_tickers(category="linear", symbol=symbol)
         history_response = session.get_funding_rate_history(category="linear", symbol=symbol, limit=limit)
@@ -69,4 +72,5 @@ def get_funding_dict(symbol: str, limit: int = 3) -> Dict[str, Any]:
         }
 
     except Exception as e:
+        logger.error(f"Error fetching funding rate for {symbol}: {e}")
         return {"error": str(e)}
